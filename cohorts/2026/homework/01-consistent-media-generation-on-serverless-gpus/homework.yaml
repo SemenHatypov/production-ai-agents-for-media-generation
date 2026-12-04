@@ -1,0 +1,85 @@
+schema_version: 2
+content_id: 3171e29b-b206-4157-914c-6aef82847e39
+slug: module1
+title: "Homework 1: GPU Media Worker"
+instructions_path: homework.md
+due_at: "2026-12-07T23:59:59Z"
+initial_state: open
+form:
+  homework_url: true
+  time_spent_lectures: true
+  time_spent_homework: true
+  faq_contribution: true
+  learning_in_public_cap: 7
+questions:
+  - content_id: 1b9bc064-f2fb-4908-8fb5-05051be860ed
+    id: q1
+    type: free_form_long
+    answer_type: any
+    prompt: "What is the creative idea behind your asset? Why did you choose this topic? Two or three sentences."
+    points: 1
+  - content_id: 8b10ab63-4f0c-4283-8ae8-b813c83a609b
+    id: q2
+    type: free_form
+    answer_type: any
+    prompt: "Which model did you use?"
+    points: 1
+  - content_id: 1fe8c7f0-08b7-4c91-870f-0090ca97f02d
+    id: q3
+    type: multiple_choice
+    answer_type: any
+    prompt: "Which modality?"
+    options:
+      - id: image
+        label: "Image"
+      - id: video
+        label: "Video"
+      - id: speech
+        label: "Speech"
+      - id: music
+        label: "Music"
+      - id: other
+        label: "Other"
+    points: 1
+  - content_id: 317781df-f128-4521-9ab3-0ca7cf515d66
+    id: q4
+    type: multiple_choice
+    answer_type: any
+    prompt: "How did you run it?"
+    options:
+      - id: endpoint
+        label: "Endpoint"
+      - id: devlab
+        label: "DevLab"
+      - id: job
+        label: "Job"
+    points: 1
+  - content_id: 9f7db44f-b22c-4384-b2cb-6bdd02912bd6
+    id: q5
+    type: multiple_choice
+    answer_type: any
+    prompt: "Which GPU did you run on?"
+    options:
+      - id: l40s
+        label: "L40S"
+      - id: h100
+        label: "H100"
+      - id: h200
+        label: "H200"
+      - id: rtx-pro-6000
+        label: "RTX PRO 6000"
+      - id: other
+        label: "Other"
+    points: 1
+  - content_id: 12a1aeef-818b-4e6e-ac7a-412783c1184b
+    id: q6
+    type: free_form
+    answer_type: any
+    prompt: "What was your median generation time per media asset, in seconds?"
+    points: 1
+  - content_id: 67c52d0d-fd38-443c-95b7-3414a52dec71
+    id: q7
+    type: free_form
+    answer_type: any
+    prompt: "What is your projected cost per asset at N = 1000, in USD?"
+    points: 1

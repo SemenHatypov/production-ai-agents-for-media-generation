@@ -1,176 +1,178 @@
 ---
-video_url: ""
-prev_url: 02-tools.md
-next_url: 04-long-running-tools.md
+video_url: "https://drive.google.com/file/d/1019dzNHCYowaTgl-yD5Fm_9yxtQiXgDT/view?usp=drive_link"
+prev_url: 02-agent.md
+next_url: 04-judge-loop.md
 ---
-# 2.3 GPU Workloads as Agentic Tools
+# 2.3 Starting and Stopping GPUs from the Agent
 
-An ad agent spends most of its time waiting: for the LLM to answer, for an image to render. If the agent itself ran on a GPU machine, you'd pay GPU rates for all of that waiting. In this lesson we keep the agent on your laptop's CPU and give it the Sana image model on a Nebius Serverless Endpoint as a tool, with the Endpoint's token kept away from the model. MCP is an optional extension at the end. You're done when your agent calls a GPU tool and each trace event records the workload type, its ID and the generation time, and the generated image opens from its URI.
+> ⚠️ **Read this first**
+>
+> ⚠️ **This lesson starts GPUs.** Run the notebook's **Clean up** cell at the end, even after a failed run, and check that nothing is `RUNNING`.
 
-Before you start: complete the **Setup** section of the [module README](../02-multi-agent-media-workflows/README.md) once.
+In 2.1 we created the Sana and Wan2.2 Endpoints in the console, and they kept running: an Endpoint bills while it's `RUNNING`, even when nobody calls it. An agent needs a GPU for a few seconds of generation at a time. Keeping one running for it all day is the expensive way to give it one.
 
-Code: [`code/nb-gpu-tools.ipynb`](code/nb-gpu-tools.ipynb) for the main path, [`code/mcp_server.py`](code/mcp_server.py) for the MCP extension. The GPU tool lives in the shared [`code/tools.py`](code/tools.py).
+In this lesson the agent gets the GPU itself. First it starts a Sana Endpoint, makes the keyframe and stops the Endpoint. Then it makes several keyframe options in one Job, a GPU that stops by itself. Whatever happens to the agent, our code stops the Endpoints and cancels the Jobs it leaves behind.
 
-Cost: one Sana Endpoint on a preemptible L40S, billed per second while it's `RUNNING`, plus a few images. Our run: Endpoint startup [measure], readiness wait [measure], [measure] per image, $[measure] in total [calc: metrics.json × rate on the run day]. Prices change; check [Compute pricing](https://docs.nebius.com/compute/resources/pricing). The notebook ends with the teardown.
+From here on we make one card: Emma's animated Christmas card from [1.4](../01-consistent-media-generation-on-serverless-gpus/04-serving-vs-batch.md). This lesson makes its keyframe; [2.4](04-judge-loop.md) checks the keyframe before any video is made.
 
-## Control plane vs compute and data plane
+## Learning goals
 
-<p align="center">
-  <img src="../images/diagram-agent-gpu-tools.png" alt="A CPU agent calls GPU models as typed tools on Serverless AI Endpoints and Jobs; results go to object storage" width="100%">
-</p>
+By the end of this lesson you can:
 
-- **Control plane, on CPU:** the agent loop and its LLM calls to Token Factory. Cheap to run, mostly waiting.
-- **Compute plane, on GPU:** the Endpoint that renders images. It only works when a tool calls it.
-- **Data plane:** the run folder and your bucket. Tools write assets there and return a reference (2.2).
+- give an agent tools to start and stop a GPU Endpoint, while your code, not the agent, sets everything that costs money or carries credentials;
+- make sure every Endpoint and Job a run creates is stopped or cancelled when the run ends, even when it breaks, and find the ones a lost kernel left behind;
+- choose between an Endpoint and a Job for an agent's GPU work, and put several options into one Job so the start and the model load are paid once;
+- tell a preempted spot Job from a failed one, and create it again only when it was preempted.
 
-## Kinds of GPU tool
+The notebook's first cell lists the checks for when you're done.
 
-"A GPU tool" can mean seconds or hours:
+**Time and cost.** About 30 minutes of work, plus the waits: every Endpoint and every Job starts from scratch. Our run on 2026-11-30, on spot H100s, priced at $2.07 per hour (the H100 spot price from 1.5):
 
-| Kind | Serverless resource | Typical duration | Call pattern | In this course |
-| --- | --- | --- | --- | --- |
-| Inference: one image | Endpoint | seconds [measure] | Synchronous: call, wait, result | This lesson |
-| Inference: one video | Endpoint | minutes [measure] | Submit, poll, resume | 2.4 |
-| Batch inference | Job | minutes to hours | Submit, poll | Module 3 |
-| Fine-tuning | Job | hours | Submit, poll | 4.2 (optional) |
+- the Sana Endpoint ran 261 s from create to stop, for one image: about $0.15;
+- the Job ran 210 s for four options, 8 s of it generating: about $0.12.
 
-This lesson builds the first row. The other rows use the same idea, with a long-running call pattern instead of a wait.
+## Setup
 
-## How the agent calls a tool: function or MCP
+You need:
 
-The same tool can reach the agent two ways:
+- 2.1 and 2.2 done: your project folder with `gen.py`, and `NEBIUS_API_KEY` in `.env`;
+- the `nebius` CLI with your profile, and the AWS CLI for your bucket, as in [1.4](../01-consistent-media-generation-on-serverless-gpus/04-serving-vs-batch.md#set-up-the-cli-and-the-bucket).
 
-- **A Python function** in the agent's process. The simplest option when one agent uses the tool. Default path.
-- **An MCP server**: a separate process that serves tools over the [Model Context Protocol](https://modelcontextprotocol.io/). Pick it when other clients, another agent or your IDE, should use the same tools.
+**Add the library and the files.** In your project folder, add [`nebius-serverless`](https://mnrozhkov.github.io/nebius-serverless/), a Python library for Serverless Endpoints and Jobs that uses your `nebius` CLI profile. It's an open-source project, not an official Nebius product.
 
-The tool code doesn't change between the two: `mcp_server.py` calls the same `image_asset()` function as the PydanticAI tool.
+```bash
+uv add "nebius-serverless>=0.2.1,<0.3"
 
-## Credentials
-
-The Endpoint token never goes into a prompt, a tool argument or a trace event. The notebook asks for the URL, token and Endpoint ID once and saves them to `code/.env` (mode 600, git-ignored). The tool side reads them:
-
-```python
-    env = settings("SANA_BASE_URL", "SANA_TOKEN", "SANA_ENDPOINT_ID", secret=("SANA_TOKEN",))
-    images = SanaEndpoint(env["SANA_BASE_URL"], env["SANA_TOKEN"], env["SANA_ENDPOINT_ID"])
+BASE=https://raw.githubusercontent.com/DataTalksClub/production-ai-agents-for-media-generation/main/02-multi-agent-media-workflows/code
+wget $BASE/03-gpu-tools.ipynb $BASE/gpu_utils.py $BASE/job_gen.py $BASE/agent_utils.py
 ```
 
-`ToolDeps` carries the backend into the tool through `ctx.deps`, which the model never sees. After the run, the notebook checks the trace file for the token:
+- [`gpu_utils.py`](code/gpu_utils.py): finds and deletes `agent-...` Endpoints and unfinished Jobs, and copies files from your bucket.
+- [`job_gen.py`](code/job_gen.py): the script the Job runs. The notebook copies it into the Job.
+- [`agent_utils.py`](code/agent_utils.py): the 2.2 model with two fallbacks, the tool-call logger and an image gallery. 2.4 uses it too.
 
-```python
-    assert env["SANA_TOKEN"] not in tracer.path.read_text(), "token leaked into the trace"
+**A bucket for the Job.** The Job writes its images to Object Storage, and the notebook copies them to your laptop with the AWS CLI. Reuse your bucket from Module 1, or create one as in the [Object Storage quickstart](https://docs.nebius.com/object-storage/quickstart), and add its name to `.env`, without `s3://`. If the bucket isn't in `eu-north1`, also set `S3_ENDPOINT_URL`, as in [`.env.example`](code/.env.example).
+
+```bash
+BUCKET=<your-bucket>
 ```
 
-## Tool lifecycle
+Open [`03-gpu-tools.ipynb`](code/03-gpu-tools.ipynb) and run section 0, "Setup".
 
-Can the agent start a model just long enough to make one asset? A Job does that: it starts, runs and stops by itself. An Endpoint the agent starts bills until something stops it, and an agent that crashes won't. So in this course you start and stop Endpoints yourself, outside the agent, and the tool only checks that the Endpoint is ready before its first call:
+## Who decides what
 
-```python
-    def wait_ready(self, deadline_s: float = 900) -> float:
-        """Poll /v1/models until the server lists a model; return the seconds waited.
+Every tool in this lesson follows one split:
 
-        RUNNING in the console means the container started, not that the weights are loaded.
-        """
+- **The agent decides when** it needs a GPU: when to start the Endpoint, when to stop it, what prompts to send to the Job.
+- **Our code decides everything that costs money or touches credentials:** the container image, the GPU and the disk, spot or on-demand, the auth token, how many Endpoints and options at most, and the cleanup when the run ends.
+
+The agent sees model names and prompts, nothing else. Its instructions say to stop the Endpoint as soon as it has the image, but instructions only work while the agent runs. So the cleanup is in our code, around the whole run.
+
+## 1. An Endpoint the agent starts and stops
+
+```mermaid
+sequenceDiagram
+    participant A as media_agent
+    participant T as Tools (our code)
+    participant E as Sana Endpoint (H100, spot)
+    A->>T: start_endpoint("sana")
+    T->>E: create(), or start() if stopped
+    T->>E: wait() until /v1/models answers
+    T-->>A: "The sana endpoint is ready"
+    A->>T: generate_image(prompt)
+    T->>E: image request with the token
+    T-->>A: image path
+    A->>T: stop_endpoint("sana")
+    T->>E: stop()
+    Note over T,E: When the run ends, finally: stop_endpoints()<br/>Clean up cell: delete_endpoints()
 ```
 
-## Default path: Sana as generate_image
+Two choices in this section are about cost:
 
-Start the Sana Endpoint from its [template](https://console.nebius.com/serverless/endpoint/create?template=sana) and wait for `RUNNING`. Set `MODE = "live"` and `GPU_PRICE_PER_HOUR` to the hourly price of the Endpoint's GPU and preset, then run the notebook.
+- **Stop during the run, delete after it.** A stopped Endpoint isn't billed for its GPU and keeps its configuration and URL ([Stop and start](https://docs.nebius.com/serverless/maintenance/stop-start)). Its disk is released, though: a restart pulls the image and loads the model again, about as long as the first start. So stopping saves money only if the agent doesn't need the model again soon.
+- **Spot.** A spot GPU is cheaper, but Nebius can take it back, and then the Endpoint stops. For a run that must not be interrupted, use on-demand, at the regular price.
 
-The agent and the tool are the same as in 2.2. Only the backend behind `generate_image` changes, from a placeholder to the Endpoint:
+Run section 1 of the notebook, "An Endpoint the agent starts and stops". While `start_endpoint` waits, the library prints every state change of the Endpoint. Most of the run is the start, not the image: in our run, 261 s from create to stop for one image.
 
-```python
-agent = Agent(
-    model,
-    deps_type=ToolDeps,
-    tools=[generate_image],
-    instructions="You make one keyframe image for a video ad brief. Call generate_image once.",
-)
-result = await run_traced(agent, f"Brief: {brief.model_dump_json()}", tracer=tracer, deps=deps)
+## 2. Keyframe options in one Job
+
+```mermaid
+sequenceDiagram
+    participant A as job_agent
+    participant T as Tools (our code)
+    participant J as Sana Job (H100, spot)
+    participant S as Bucket
+    A->>T: generate_keyframe_options(prompts)
+    alt no prompts, or more than 4
+        T-->>A: ModelRetry
+    end
+    T->>J: create(): job_gen.py and request.json
+    T->>J: wait() until the Job ends
+    J->>S: image-0.png ... and metrics.json
+    Note over T,J: Preempted: create the Job<br/>once more, only once
+    T->>S: copy the images to out/jobs/
+    T-->>A: image paths
+    Note over T,J: When the run ends, finally:<br/>cancel_job() for every Job that hasn't ended
 ```
 
-The trace now says where the work ran and how long it took:
+An Endpoint waits for requests, so someone has to stop it. A Job runs one piece of work and stops by itself, as in [1.4](../01-consistent-media-generation-on-serverless-gpus/04-serving-vs-batch.md), and bills only while it runs. They suit different work:
 
-```text
-model_request  llm       [LLM model ID]                   t_gen_s=None cost=[measure]
-tool_call      endpoint  [your Endpoint ID]               t_gen_s=[measure] cost=[measure]
-model_request  llm       [LLM model ID]                   t_gen_s=None cost=[measure]
-```
+| | Endpoint | Job |
+| --- | --- | --- |
+| Use it for | Trying things one at a time: generate, look, regenerate | Deciding up front: pick the prompts, then run them all |
+| Stops billing | When our code stops it | By itself, when the work is done |
+| Start and model load | Once, then every request reuses it | Once per Job |
 
-- `workload`: `endpoint`, `job`, `llm` or `none` (the placeholder).
-- `workload_id`: which Endpoint, Job or LLM did the work. When the bill looks wrong, this is where you start.
-- `t_gen_s`: the request latency for one image, the same `t_gen` as in Module 1. Its cost is `rate × t_gen` [calc], charged once, on this event.
+A Job pays the same start as a new Endpoint, so the agent asks for up to four options at once: one Job, one Sana load. In our run, the four-option Job ran 210 s, and 202 s of it was the start and the model load `[calc: 210 − 8 s of generation]`. Each option added about 2 s `[calc: 8 s / 4]`; a second Job would have paid the 202 s again.
 
-The image opens from the URI in `asset_ref`: a local path, or `s3://…` when `BUCKET` is set in `code/.env`.
+**Preempted or failed?** Only a preemption is worth a second Job: Nebius took the GPU back, and the same request can work. Any other end would fail again and bill again, so our code raises it. The second Job is created in our code, not by a library setting, so you see it and that it bills too.
 
-Optional: one cell generates 10 more images and prints the median and p95 generation time. 2.2 uses the p95 for the tool timeout, 2.5 for the budget estimate. Our numbers: median [measure], p95 [measure].
+The Job agent writes the prompts and makes the options. It doesn't look at them or pick one: a separate judge does that in 2.4.
 
-## When it fails
+Run section 2 of the notebook, "Jobs: keyframe options in one Job". The run cell prints how long the run took. Almost all of it is the Job's start and model load, the fixed cost F from [1.5](../01-consistent-media-generation-on-serverless-gpus/05-measuring-costs.md).
+
+## Common failures and recovery
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `wait_ready` runs for minutes, then `TimeoutError` | The Endpoint is still loading weights, or failed to start | Check its logs in the console. Stop it if it failed |
-| `401` or `403` | Wrong or missing token | Fix `SANA_TOKEN` in `code/.env` |
-| `502`/`503` for a while after `RUNNING` | Weights still loading | `generate()` retries these up to 3 times; `wait_ready()` first avoids them |
-| `Timed out after … seconds` in the trace, two GPU requests | Tool timeout below the generation time | Raise it above p95 (2.2) |
-| A size the model doesn't accept | The model asked for a size outside `Size` | A validation retry fixes it before any GPU call (2.2) |
-| The bill keeps growing after the lesson | The Endpoint is still `RUNNING` | Teardown below |
+| `ValidationError: Project or region configuration is missing or ambiguous` from `create()` | No `nebius` CLI profile for the library to read | Set up the CLI profile as in Module 1, and check it with `nebius ai endpoint list` |
+| `AccessError` from `create()` | Your sign-in expired, or your account can't create Endpoints or Jobs in this project | `nebius ai endpoint list` shows the same problem. Sign in again, or ask for access |
+| `RuntimeError: The sana endpoint is ERROR`, or `WaitTimeout` from `start_endpoint` | The Endpoint didn't start: no free GPU, the container failed, or the model didn't answer within 30 minutes | Read the Endpoint's logs in the console. `finally` stops it, and "Clean up" deletes it |
+| `RuntimeError: The sana endpoint is STOPPED`, or a connection error from `generate_image` | Nebius took the spot GPU back, and the Endpoint stopped | Run again. If it keeps happening, use `pricing="on-demand"` in `start_endpoint` |
+| `SSLError: CERTIFICATE_VERIFY_FAILED` from `generate_image` after the Endpoint is ready | `REQUESTS_CA_BUNDLE` points to a CA bundle without the public roots. `requests` in `gen.py` uses it; the library's readiness check doesn't | Add an empty `REQUESTS_CA_BUNDLE=` to `.env` and run the setup cell again, or add the public roots to that bundle |
+| An `agent-...` Endpoint is `RUNNING` after the run ended | An interrupt during `create()` can finish creating it after `finally` ran, or a kernel restart lost `endpoints` | Run the "Clean up" cell |
+| "Clean up" prints `still there after 600 s` | A delete or cancel takes longer than 10 minutes, or Nebius keeps refusing it | Run the cell again a few minutes later. If it stays, check `nebius ai endpoint list` or `nebius ai job list` |
+| `AssertionError: Set BUCKET in .env`, a `ValidationError` about volumes, or `AccessError: The bucket ... was not found` | `BUCKET` is missing, has `s3://` in it, is misspelled, or is in another project | Set it to the bucket's name only, and check it with `aws s3 ls`. Nothing was created |
+| `CalledProcessError` from `aws s3 cp` after the Job | The AWS CLI isn't set up for your bucket, or `BUCKET` is wrong | Set up the AWS CLI as in [1.4](../01-consistent-media-generation-on-serverless-gpus/04-serving-vs-batch.md#set-up-the-cli-and-the-bucket) |
+| `RuntimeError: Job ... ended FAILED` | The script in the Job failed | Read why: `nebius ai job logs <job-id>` |
+| The Job waits, then `ERROR` with `NotEnoughResources`; or `ended ERROR` after running a while | No free GPU; or the spot GPU was taken back twice | Try again later, or use `pricing="on-demand"` in `ns.Job(...)`, at the regular price |
 
-[measure: trigger each once and paste the error text learners will see]
+## What bills
 
-## Teardown
+| Resource | Billed while |
+| --- | --- |
+| Endpoint | It's `RUNNING`, idle or not. Stopped: no compute, but mounted volumes still bill ([Stop and start](https://docs.nebius.com/serverless/maintenance/stop-start)). Nothing after you delete it |
+| Job | Running. It stops by itself when the work is done, or at the 1-hour timeout. A Job created again after preemption bills again |
+| Bucket | Stored data, all the time: the Job writes to `jobs/` |
 
-Stop the Endpoint now: in the console, open it and click **Stop**. Then check that nothing is still running:
+Rates: [Nebius pricing](https://docs.nebius.com/compute/resources/pricing), [Object Storage pricing](https://docs.nebius.com/object-storage/resources/pricing).
+
+**Clean up.** Run the notebook's "Clean up" cell, at the end, even after a failed run. It deletes every `agent-...` Endpoint and every Job of the run that hasn't ended, and waits until they're gone. Jobs that already ended stay: they don't bill, and their logs are still there. Then check in a terminal that nothing is `RUNNING`:
 
 ```bash
 nebius ai endpoint list
+nebius ai job list
 ```
 
-## Also try: tools behind an MCP server
+## References
 
-`mcp_server.py` serves the same image tool over stdio:
-
-```python
-@server.tool()
-async def generate_image(prompt: Prompt, seed: int = SANA.seed, size: Size = "832x480") -> dict:
-```
-
-It uses the MCP Python SDK 2.x, where `FastMCP` is now `MCPServer` (`from mcp.server.mcpserver import MCPServer`). The token stays in the server process: it reads `code/.env` itself and never asks for input, because over stdio its input is the protocol.
-
-From the notebook, PydanticAI starts the server as a subprocess and uses it as a toolset. MCP doesn't pass the framework's tool call ID to the server, so a small hook on the client side writes the trace event, where the ID is known:
-
-```python
-async def trace_mcp_call(ctx, call_tool, name, tool_args):
-    """Call the MCP tool, then write the tool_call event with the framework's call ID."""
-    result = await call_tool(name, tool_args, None)
-    asset = AssetRef.model_validate(result if isinstance(result, dict) else json.loads(result))
-    trace_asset(deps, ctx.tool_call_id, name, asset)
-    return result
-```
-
-From an IDE agent, register the server with its own config. Most clients take a JSON entry like this (EXAMPLE, NOT RUN; check your client's docs for the file name):
-
-```json
-{
-  "mcpServers": {
-    "media-tools": {
-      "command": "uv",
-      "args": ["run", "python", "mcp_server.py"],
-      "cwd": "<repo>/02-multi-agent-media-workflows/code"
-    }
-  }
-}
-```
-
-Then ask the IDE agent for a keyframe and look for the PNG in `code/runs/02-multi-agent-media-workflows/mcp/`.
-
-## Notes
-
-- PydanticAI's tool timeout isn't enforced for MCP tools; set deadlines on the server or transport ([tool timeout](https://pydantic.dev/docs/ai/tools-toolsets/tools-advanced/#tool-timeout)).
-- `MCPServerStdio(..., process_tool_call=...)` on the pinned PydanticAI version: [verify].
-- Remote MCP servers with authentication: 4.4.
-
-Next: [2.4 Long-running Tools: Submit, Poll, Resume](04-long-running-tools.md), where the tool is a video that takes minutes.
+1. [`nebius-serverless`](https://mnrozhkov.github.io/nebius-serverless/) (library docs): `ns.Endpoint`, `ns.Job`, `wait()`, `stop()` and `start()`. Not an official Nebius product. Its [image agent example](https://github.com/mnrozhkov/nebius-serverless/tree/main/examples/agents/endpoints-image-agent) is this lesson's section 1 as a script.
+2. [Serverless AI: stop and start](https://docs.nebius.com/serverless/maintenance/stop-start) (docs): what a stopped Endpoint keeps and what it bills.
+3. [Serverless AI: jobs](https://docs.nebius.com/serverless/jobs/manage) (docs): create, check and cancel Jobs.
+4. [Serverless AI: lifecycle](https://docs.nebius.com/serverless/lifecycle) (docs): the states an Endpoint and a Job go through.
+5. [PydanticAI](https://pydantic.dev/docs/ai/) (framework docs): agents, tools, `ModelRetry` and event stream handlers.
+6. [The `try` statement](https://docs.python.org/3/reference/compound_stmts.html#the-try-statement) (Python reference): when `finally` runs.
 
 <!-- nav:start -->
-[← Previous: 2.2 Tools and Structured Outputs](02-tools.md) · [Next: 2.4 Long-running Tools: Submit, Poll, Resume →](04-long-running-tools.md)
+[← Previous: 2.2 Creating the Media Agent](02-agent.md) · [Next: 2.4 Review Images Before Making a Video →](04-judge-loop.md)
 <!-- nav:end -->

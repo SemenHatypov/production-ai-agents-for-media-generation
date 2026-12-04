@@ -52,7 +52,7 @@ Media agents are an engineering problem, not a prompting problem. In this course
 ## What You'll Learn
 
 * How to run image, video and audio models as Jobs and Endpoints on serverless GPUs, without managing a cluster
-* How to give agents GPU models as tools (MCP) and build generate → evaluate → regenerate loops
+* How to give agents GPU models as tools and build generate → evaluate → regenerate loops
 * How to fan out batch workloads on spot GPUs, handle failures and report cost per asset
 * How to add evals, tracing and SLOs so you can say what a media agent costs and when it is good enough to ship
 * Optional: how to fine-tune a LoRA for a consistent style and keep it only if it passes a regression gate
@@ -68,10 +68,10 @@ All times are CET. Modules run Monday to Sunday. More on this cohort: [cohorts/2
 | Tue 3 Nov 2026 | Workshop: "Build a Media Agent: CPU Agent, GPU Models as Tools" | Live, 16:30-18:00 · [Register](https://luma.com/tj2nbrl2) · [Code](https://github.com/DataTalksClub/build-media-agent-workshop) |
 | Tue 10 Nov 2026 | Pre-Course Live Q&A | Live, 17:00-18:00 · [Register](https://luma.com/i4x6x2zy) |
 | Mon 16 Nov 2026 | Course launch | Live, 17:00-18:00 · [Register](https://luma.com/xey7h50c) |
-| Mon 16 - Sun 29 Nov 2026 | [**Module 1: Consistent Media Generation on Serverless GPUs**](01-consistent-media-generation-on-serverless-gpus/README.md) (two weeks) | Homework 1 and capstone proposal |
-| Mon 30 Nov - Sun 6 Dec 2026 | [**Module 2: Multi-Agent Media Workflows**](02-multi-agent-media-workflows/README.md) | Homework 2, due Mon 7 Dec |
-| Mon 7 - Sun 13 Dec 2026 | [**Module 3: Batch Media Generation at Scale**](03-batch-media-generation-at-scale/README.md) | Homework 3 (leaderboard), due Mon 14 Dec |
-| Mon 14 - Sun 20 Dec 2026 | [**Module 4: Evaluation, Observability and Production**](04-evaluation-observability-production/README.md) | Capstone brief |
+| Mon 16 Nov - Sun 6 Dec 2026 | [**Module 1: Consistent Media Generation on Serverless GPUs**](01-consistent-media-generation-on-serverless-gpus/README.md) (three weeks) | Homework 1, due Mon 7 Dec, and capstone proposal |
+| Mon 7 - Sun 13 Dec 2026 | [**Module 2: Multi-Agent Media Workflows**](02-multi-agent-media-workflows/README.md) | Homework 2, due Mon 14 Dec |
+| Mon 14 - Sun 20 Dec 2026 | [**Module 3: Batch Media Generation at Scale**](03-batch-media-generation-at-scale/README.md) | Homework 3 (leaderboard), due Mon 21 Dec |
+| Mon 21 - Sun 27 Dec 2026 | [**Module 4: Evaluation, Observability and Production**](04-evaluation-observability-production/README.md) | Capstone brief |
 | Fri 15 Jan 2027 | Capstone submission, Attempt 1 | Capstone |
 | Fri 22 Jan 2027 | Peer review, Attempt 1 | Capstone |
 | Fri 29 Jan 2027 | Capstone submission, Attempt 2 | Capstone |
@@ -81,7 +81,7 @@ All session recordings are collected in the [YouTube playlist](https://www.youtu
 
 Materials and dates may change.
 
-Module 1 runs two weeks, so you can still apply after the course starts on Mon 16 Nov. [Apply here](https://courses.datatalks.club/register/production-ai-agents-generative-media/).
+Module 1 runs three weeks, so you can still apply after the course starts on Mon 16 Nov. [Apply here](https://courses.datatalks.club/register/production-ai-agents-generative-media/).
 
 ## Modules
 
@@ -99,39 +99,39 @@ Tue 10 Nov 2026, live. Why media agents are an engineering problem, not a prompt
 
 ### [Module 1: Consistent Media Generation on Serverless GPUs](/01-consistent-media-generation-on-serverless-gpus)
 
-Mon 16 - Sun 29 Nov 2026 (two weeks)
+Mon 16 Nov - Sun 6 Dec 2026 (three weeks)
 
 * Media model landscape
 * First media generation in a few minutes
 * Containers for generative AI
 * Serving vs batch inference
 * Measuring startup, load and generation costs
-* **Homework 1: GPU Media Worker** (your creative idea in, an asset plus cost per asset and self-host breakeven out)
+* **Homework 1: GPU Media Worker** (your creative idea in, an asset plus cost per asset and self-host breakeven out), due Mon 7 Dec
 * **Capstone proposal**
 
 ### [Module 2: Multi-Agent Media Workflows](/02-multi-agent-media-workflows)
 
-Mon 30 Nov - Sun 6 Dec 2026
+Mon 7 - Sun 13 Dec 2026
 
-* The agent loop from scratch
-* GPU models as typed tools over MCP
-* Long-running tools
-* Planner / generator / reviewer
-* **Homework 2: Media Agent** (a 10-second ad plus an execution trace), due Mon 7 Dec
+* A media agent with PydanticAI and GPU models as tools
+* Starting and stopping GPUs from the agent
+* Long-running Jobs as tools
+* Reviewing images before the video
+* **Homework 2: Media Agent** (a 10-second ad plus an execution trace), due Mon 14 Dec
 
 ### [Module 3: Batch Media Generation at Scale](/03-batch-media-generation-at-scale)
 
-Mon 7 - Sun 13 Dec 2026 · Run → Recover → Optimize → Control
+Mon 14 - Sun 20 Dec 2026 · Run → Recover → Optimize → Control
 
 * 3.1 Batch Generation with Serverless Jobs
 * 3.2 Spot GPUs and Surviving Interruptions
 * 3.3 Reducing Media Generation Costs
 * 3.4 Keeping Batch Runs Within Limits
-* **Homework 3: Factory Scale Challenge** (200 records over 10 parallel Jobs, leaderboard), due Mon 14 Dec
+* **Homework 3: Factory Scale Challenge** (200 records over 10 parallel Jobs, leaderboard), due Mon 21 Dec
 
 ### [Module 4: Evaluation, Observability and Production](/04-evaluation-observability-production)
 
-Mon 14 - Sun 20 Dec 2026 · Measure → Improve → Understand → Decide
+Mon 21 - Sun 27 Dec 2026 · Measure → Improve → Understand → Decide
 
 > **Updated 13 Nov 2026.** This lesson plan replaces the earlier outline. Lessons may still change before the module starts.
 
@@ -200,7 +200,7 @@ The course is free. Seats in the live cohort are limited, so it is application o
 
 "Live cohort" means shared deadlines and peer-reviewed homework, not mandatory live classes. Lectures are pre-recorded, and there is a weekly live office hour.
 
-You can apply after the course starts on Mon 16 Nov: Module 1 runs two weeks, so you have time to catch up.
+You can apply after the course starts on Mon 16 Nov: Module 1 runs three weeks, so you have time to catch up.
 
 Not applying? All materials are in this repo and anyone can follow along. You'll need your own GPU access to run the code.
 
@@ -256,7 +256,7 @@ People behind this course:
 No GPU or cluster to manage: the models run as Jobs and Endpoints on Nebius Serverless AI. Applicants get GPU credits through the [Nebius AI Builder Program](https://dev.nebius.com/builders); usage beyond the credits is billed to your account. If you follow along without applying, you need your own GPU access.
 
 **Can I join after the course starts?**
-Yes. Module 1 runs for two weeks, so late joiners can catch up. [Apply here](https://courses.datatalks.club/register/production-ai-agents-generative-media/).
+Yes. Module 1 runs for three weeks, so late joiners can catch up. [Apply here](https://courses.datatalks.club/register/production-ai-agents-generative-media/).
 
 **Do I have to attend live sessions?**
 No. Lectures are pre-recorded, and live classes aren't mandatory. The pre-course Live Q&A, the course launch and the weekly office hour are live.

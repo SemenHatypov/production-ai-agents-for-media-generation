@@ -1,0 +1,32 @@
+schema_version: 2
+content_id: af14971b-27c4-45ec-8094-98d41afc3df0
+slug: module2
+title: "Homework 2: Media Agent"
+instructions_path: homework.md
+due_at: "2026-12-14T23:59:59Z"
+initial_state: closed
+form:
+  homework_url: true
+  time_spent_lectures: true
+  time_spent_homework: true
+  faq_contribution: true
+  learning_in_public_cap: 7
+questions:
+  - content_id: 64d171b3-856e-4500-b938-31fea7496562
+    id: q1
+    type: free_form
+    answer_type: any
+    prompt: "Which GPU tools did your agent use? Options: Serverless Endpoint, Serverless Job, Both."
+    points: 1
+  - content_id: 7ef49b50-f5fa-4d41-bd9a-5a416d691df5
+    id: q2
+    type: free_form
+    answer_type: any
+    prompt: "What media did your agent generate? Name the kind of media and the model, for example \"images with Sana\"."
+    points: 1
+  - content_id: ae66eaa8-e0c9-45a8-9fcb-e69e6f4795fb
+    id: q3
+    type: free_form_long
+    answer_type: any
+    prompt: "What criteria does your judge check? List them."
+    points: 1

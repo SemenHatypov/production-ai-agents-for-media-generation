@@ -1,0 +1,17 @@
+schema_version: 2
+content_id: 82106392-e773-4eaa-aa23-e02aa0f273aa
+title: "Module 2: Multi-Agent Media Workflows"
+summary: "Give an agent GPU workloads as tools, keep the agent on CPU, and build a planner, generator and reviewer loop that regenerates an asset instead of accepting the first output."
+units:
+  - content_id: 5028fb2d-5856-470a-80ea-e1ab6b33638b
+    title: "Environment Preparation"
+    path: 01-environment-preparation.md
+  - content_id: 0a1dacfe-bd88-4480-bf02-20b983bc8886
+    title: "Creating the Media Agent"
+    path: 02-agent.md
+  - content_id: 09b75b98-9fb2-4d5f-925c-c2d2acc50489
+    title: "Starting and Stopping GPUs from the Agent"
+    path: 03-gpu-tools.md
+  - content_id: fe20b8b6-362e-4fb1-8032-034501c24396
+    title: "Review Images Before Making a Video"
+    path: 04-judge-loop.md
