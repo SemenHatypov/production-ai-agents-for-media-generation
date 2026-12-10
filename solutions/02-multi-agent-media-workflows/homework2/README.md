@@ -11,7 +11,9 @@ My Homework 1 generator, turned into an agent with a judge. The agent illustrate
 | `gpu.py` | The spot L40S Sana Endpoint, and a fake GPU for runs without credits |
 | `media_agent.py` | The agent, its four tools and the run that stops the GPU whatever happens |
 | `run_hw2.py` | The command line: runs everything and saves the results to `runs/hw2/<timestamp>/` |
-| `test_hw2.py`, `test_run_hw2.py` | Offline tests with scripted models: no GPU, no Token Factory |
+| `golden/cases.csv`, `golden/sources.csv` | The judge's test set: real photos with known verdicts, and their authors and licences |
+| `judge_eval.py` | Runs the candidate judge models on the test set and picks one, as in lesson 2.4 |
+| `test_hw2.py`, `test_run_hw2.py`, `test_judge_eval.py` | Offline tests with scripted models: no GPU, no Token Factory |
 
 ## How it works
 
@@ -35,6 +37,34 @@ For every stop, the judge gets the image and a checklist:
 1. **Must show:** the landmark's key features from `criteria.csv`, for example a red-brick bridge with arches, two towers and a yellow train for the Oberbaum Bridge.
 2. **Style:** the image looks like the tour's style, for example a muted documentary photograph for the Berlin Wall tour or a Weimar-era art deco illustration for Queer Berlin.
 3. **Must not show:** readable text, letters or signs; logos or watermarks; a face in close-up.
+
+## Testing the judge
+
+Before the judge decides which images to keep, I tested it on images with known verdicts, as in lesson 2.4. Without GPU credits, the test set is 18 Wikimedia Commons photos of the stops and variants of them: a muted documentary look, and a small signature in a corner. Each case pairs one image with one stop's checklist and the verdict a careful judge should give:
+
+- details missing: the memorial's watchtower without the rusted rods, the rods without the wall, the chapel from inside;
+- the wrong style: sunny colour photos, a night photo, photos for the art deco Queer Berlin tour;
+- text: Checkpoint Charlie's signs, the Reichstag's inscription, an advertising banner, a signature in the corner;
+- the wrong place: the Oberbaum Bridge checked as the Wall Memorial, and the Riksdag in Stockholm as the Reichstag.
+
+```bash
+uv run python solutions/02-multi-agent-media-workflows/homework2/judge_eval.py
+```
+
+The photos aren't in git: the script downloads 1024 px previews to `runs/hw2-golden/` and saves each model's verdicts there. It ranks the models as the lesson does: the fewest false acceptances, then the most right answers, then the fewest tokens.
+
+| Model | Right | False acceptances | False rejections | Tokens |
+|---|---|---|---|---|
+| `zai-org/GLM-5.3-Flash` | 18/18 | 0 | 0 | 53,669 |
+| `MiniMaxAI/MiniMax-M3.1-Flash` | 17/18 | 0 | 1 | 47,347 |
+| `nvidia/Nemotron-3.5-Super-VL` | 17/18 | 1 | 0 | 43,431 |
+
+So the judge is `zai-org/GLM-5.3-Flash`, the default in `run_hw2.py`. This is one run, and verdicts can change between runs.
+
+What the test taught me:
+
+- My labels were wrong twice. All three models said `RETRY` for the Reichstag because of its inscription, and at full size "DEM DEUTSCHEN VOLKE" is readable. Two said `RETRY` for the Oberbaum Bridge because of lettering on a building at the edge and traffic signs. I looked at the images and relabelled both.
+- A real photo of Berlin almost never passes "no readable text, letters or signs". Only one case expects `PASS`, so this set measures false acceptances well and false rejections poorly. Homework 1's Sana images will add the `PASS` cases.
 
 ## Before the run
 

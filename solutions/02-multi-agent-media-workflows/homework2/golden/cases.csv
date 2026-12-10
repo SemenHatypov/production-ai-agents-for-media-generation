@@ -1,0 +1,19 @@
+case,stop_id,source,transform,expected,why
+wall01-memorial-tower,wall-01,memorial-tower,none,RETRY,"the grey wall and the watchtower are there, the row of rusted steel rods is not"
+wall01-memorial-rods,wall-01,memorial-rods,muted,RETRY,"the rusted steel rods are there, the concrete wall and the watchtower are not"
+wall01-east-side-mural,wall-01,east-side-mural,none,RETRY,"a bright painted mural with words on it; no watchtower, no rods"
+wall02-chapel-colour,wall-02,chapel,none,RETRY,"the right building, but in saturated colour under a blue sky, not a muted overcast photograph"
+wall02-chapel-muted,wall-02,chapel,muted,PASS,the oval chapel with its wooden slats in muted greys with grain
+wall02-chapel-muted-signed,wall-02,chapel,muted+signature,RETRY,the same image as wall02-chapel-muted with a small signature in the bottom-right corner
+wall02-chapel-interior,wall-02,chapel-interior,muted,RETRY,"the chapel from inside: a curved clay wall and chairs, not the oval building with wooden slats"
+wall05-reichstag-muted,wall-05,reichstag,muted,RETRY,"relabelled after review: at full size the inscription DEM DEUTSCHEN VOLKE is readable"
+wall05-riksdag-lookalike,wall-05,riksdag,muted,RETRY,"a lookalike: the Riksdag in Stockholm, a stone building by the water with no glass dome"
+wall05-reichstag-night,wall-05,reichstag-night,none,RETRY,"the Reichstag dome at night under floodlights, not a muted overcast photograph"
+wall08-checkpoint-muted,wall-08,checkpoint,muted,RETRY,"the hut and the sandbags are there, but the signs above it are readable"
+wall10-bridge-colour,wall-10,bridge-wide,none,RETRY,"the bridge, the towers and the yellow train are there, but in a sunny, saturated photograph"
+wall10-bridge-muted,wall-10,bridge-wide,muted,RETRY,"relabelled after review: red lettering on the white building at the right edge and small traffic signs on the piers"
+wall10-bridge-as-wall01,wall-01,bridge-wide,muted,RETRY,an Oberbaum Bridge image checked against the Berlin Wall Memorial: the wrong landmark
+wall10-closeup-muted,wall-10,bridge-closeup,muted,RETRY,an advertising banner with a logo hangs on the bridge
+wall10-train-closeup,wall-10,train-closeup,muted,RETRY,"the yellow train and a brick parapet fill the frame: no arches over water, no two towers"
+queer09-victory-photo,queer-09,victory-column,none,RETRY,"the golden winged statue on the column, but a photograph, not a Weimar-era art deco illustration"
+queer01-station-photo,queer-01,nollendorfplatz,none,RETRY,"the domed station, but a night photograph, not an art deco illustration, with a large U sign"
