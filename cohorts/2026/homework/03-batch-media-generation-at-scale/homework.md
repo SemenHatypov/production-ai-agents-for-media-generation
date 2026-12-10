@@ -96,5 +96,5 @@ My code: <LINK>
 
 ## Submit the results
 
-* Submit your results and your `summary.json` here: https://courses.datatalks.club/production-ai-agents-generative-media/homework/module3
+* Submit your results and your `summary.json` here: https://datatalks.club/courses/production-ai-agents-generative-media/2026/homework/module3
 * All questions are about your own run. Any honest answer counts.

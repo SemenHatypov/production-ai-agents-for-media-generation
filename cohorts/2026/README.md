@@ -16,7 +16,7 @@
 
 For lesson links, homework submissions, and Nebius credits, see [Getting Started](https://datatalksclub.github.io/docs/courses/production-ai-agents-generative-media/getting-started/).
 
-* [Homework 1: GPU Media Worker](homework/01-consistent-media-generation-on-serverless-gpus/homework.md). Submit it on the [course platform](https://courses.datatalks.club/production-ai-agents-generative-media/homework/module1) by Mon 7 Dec 2026, 23:59 UTC.
+* [Homework 1: GPU Media Worker](homework/01-consistent-media-generation-on-serverless-gpus/homework.md). Submit it on the [course platform](https://datatalks.club/courses/production-ai-agents-generative-media/2026/homework/module1) by Fri 11 Dec 2026, 23:59 UTC.
 
 Coming soon:
 * Pre-launch sessions

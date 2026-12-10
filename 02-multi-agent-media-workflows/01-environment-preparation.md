@@ -10,15 +10,30 @@ We want to create a video clip. In this clip, we'll have a desk lamp, a person w
 
 First, we'll create an image. For that we'll use a Sana endpoint. I'll use [the sana template](https://github.com/nebius/serverless-ai-cookbook/blob/main/templates/endpoint-sana/README.md) that we used in module 1.
 
-Now we'll set up a project for that:
+With `uv` installed, run these commands in your project folder. On Windows, you can use Git Bash or PowerShell without WSL.
 
 ```bash
 uv init
 uv add python-dotenv requests jupyter pillow
-wget https://raw.githubusercontent.com/DataTalksClub/production-ai-agents-for-media-generation/main/02-multi-agent-media-workflows/code/gen.py
 ```
 
-The last command downloads [`gen.py`](code/gen.py). It's the code from module 1 for sending requests to the endpoints, wrapped into two classes: `ImageGenerator` and `VideoGenerator`.
+Download [`gen.py`](code/gen.py) into the same folder using the command for your shell.
+
+In Git Bash on Windows or a terminal on macOS or Linux, run the following command.
+
+```bash
+curl -fL -o gen.py https://raw.githubusercontent.com/DataTalksClub/production-ai-agents-for-media-generation/main/02-multi-agent-media-workflows/code/gen.py
+```
+
+In Windows PowerShell, use `curl.exe`.
+
+```powershell
+curl.exe -fL -o gen.py https://raw.githubusercontent.com/DataTalksClub/production-ai-agents-for-media-generation/main/02-multi-agent-media-workflows/code/gen.py
+```
+
+In either shell, run `uv run python -m py_compile gen.py` to check the file's Python syntax.
+
+In `gen.py`, we wrap the endpoint request code from Module 1 in two classes, `ImageGenerator` and `VideoGenerator`.
 
 We keep the endpoint URLs in `.env`:
 

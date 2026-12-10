@@ -42,9 +42,26 @@ You need:
 
 ```bash
 uv add "nebius-serverless>=0.2.1,<0.3"
+```
 
+In Git Bash on Windows or a terminal on macOS or Linux:
+
+```bash
 BASE=https://raw.githubusercontent.com/DataTalksClub/production-ai-agents-for-media-generation/main/02-multi-agent-media-workflows/code
-wget $BASE/03-gpu-tools.ipynb $BASE/gpu_utils.py $BASE/job_gen.py $BASE/agent_utils.py
+curl -fLO "$BASE/03-gpu-tools.ipynb"
+curl -fLO "$BASE/gpu_utils.py"
+curl -fLO "$BASE/job_gen.py"
+curl -fLO "$BASE/agent_utils.py"
+```
+
+In Windows PowerShell, use `curl.exe`:
+
+```powershell
+$base = 'https://raw.githubusercontent.com/DataTalksClub/production-ai-agents-for-media-generation/main/02-multi-agent-media-workflows/code'
+curl.exe -fLO "$base/03-gpu-tools.ipynb"
+curl.exe -fLO "$base/gpu_utils.py"
+curl.exe -fLO "$base/job_gen.py"
+curl.exe -fLO "$base/agent_utils.py"
 ```
 
 - [`gpu_utils.py`](code/gpu_utils.py): finds and deletes `agent-...` Endpoints and unfinished Jobs, and copies files from your bucket.

@@ -107,7 +107,7 @@ My code: <LINK>
 
 ## Submit the results
 
-* Submit your results here: https://courses.datatalks.club/production-ai-agents-generative-media/homework/module1
+* Submit your results here: https://datatalks.club/courses/production-ai-agents-generative-media/2026/homework/module1
 * All questions are about your own run. Any honest answer counts.
 
 ## Clean up

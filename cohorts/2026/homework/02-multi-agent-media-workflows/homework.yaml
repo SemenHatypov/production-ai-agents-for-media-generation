@@ -14,19 +14,91 @@ form:
 questions:
   - content_id: 64d171b3-856e-4500-b938-31fea7496562
     id: q1
-    type: free_form
+    type: multiple_choice
     answer_type: any
-    prompt: "Which GPU tools did your agent use? Options: Serverless Endpoint, Serverless Job, Both."
+    prompt: "How many tool calls did the agent make?"
+    options:
+      - id: q1-1
+        label: "1"
+      - id: q1-3
+        label: "3"
+      - id: q1-5
+        label: "5"
+      - id: q1-7
+        label: "7"
     points: 1
   - content_id: 7ef49b50-f5fa-4d41-bd9a-5a416d691df5
     id: q2
-    type: free_form
+    type: multiple_choice
     answer_type: any
-    prompt: "What media did your agent generate? Name the kind of media and the model, for example \"images with Sana\"."
+    prompt: "How many images did the Jobs make (len(options))?"
+    options:
+      - id: q2-0
+        label: "0"
+      - id: q2-4
+        label: "4"
+      - id: q2-6
+        label: "6"
+      - id: q2-10
+        label: "10"
+    points: 1
+  - content_id: 043eef14-3f54-4019-a16d-2eee78116440
+    id: q3
+    type: multiple_choice
+    answer_type: any
+    prompt: "What did one image from the Q2 Job cost, in USD?"
+    options:
+      - id: q3-0-003
+        label: "$0.003"
+      - id: q3-0-03
+        label: "$0.03"
+      - id: q3-0-10
+        label: "$0.10"
+      - id: q3-0-30
+        label: "$0.30"
+    points: 1
+  - content_id: 6e9579d6-c860-4475-a608-234b78028430
+    id: q4
+    type: multiple_choice
+    answer_type: any
+    prompt: "How many of the 3 images got PASS?"
+    options:
+      - id: q4-0
+        label: "0"
+      - id: q4-1
+        label: "1"
+      - id: q4-2
+        label: "2"
+      - id: q4-3
+        label: "3"
     points: 1
   - content_id: ae66eaa8-e0c9-45a8-9fcb-e69e6f4795fb
-    id: q3
-    type: free_form_long
+    id: q5
+    type: multiple_choice
     answer_type: any
-    prompt: "What criteria does your judge check? List them."
+    prompt: "How many of the 15 verdicts match the reference?"
+    options:
+      - id: q5-5
+        label: "5"
+      - id: q5-9
+        label: "9"
+      - id: q5-12
+        label: "12"
+      - id: q5-15
+        label: "15"
+    points: 1
+  - content_id: 05b267db-de8b-4005-a65f-c4c17518e63d
+    id: q6
+    type: multiple_choice
+    answer_type: any
+    prompt: "How many reviews are in card.reviews after the run?"
+    options:
+      - id: q6-1
+        label: "1"
+      - id: q6-2
+        label: "2"
+      - id: q6-3
+        label: "3"
+      - id: q6-4
+        label: "4"
     points: 1

@@ -45,11 +45,11 @@ Default path for the whole module:
 
 ## Homework 2: Media Agent
 
-Turn your Homework 1 generator into an agent with a judge: the agent generates your media assets with a GPU tool, and a separate judge checks each asset against your criteria.
+Turn your Homework 1 generator into an agent with a judge.
 
-* Run your model as a GPU tool on a Serverless Endpoint or Job, as in 2.3
-* The judge returns `PASS`, or `RETRY` with what to fix, as in 2.4, and the agent generates again on `RETRY`
-* Leave nothing running
+* Run your model as a GPU tool on a Serverless Endpoint or Job, as in 2.3, and report the tool calls and the time for one asset
+* Test the judge on at least 4 assets you labelled yourself, as in 2.4, and report how many it got right
+* Generate 5 assets with at most 2 retries each, and report the generations, the pass rate and the cost per accepted asset
 
 Questions and submission: [homework.md](../cohorts/2026/homework/02-multi-agent-media-workflows/homework.md).
 
