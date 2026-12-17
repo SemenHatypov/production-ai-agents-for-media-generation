@@ -49,7 +49,7 @@ python_files = ["test_*.py"]
 line-length = 100
 target-version = "py312"
 # Lesson code imports its flat neighbours (models, tools, ...): first-party for isort
-src = [".", "01-consistent-media-generation-on-serverless-gpus/code", "02-multi-agent-media-workflows/code"]
+src = [".", "01-consistent-media-generation-on-serverless-gpus/code", "02-multi-agent-media-workflows/code", "03-batch-media-generation-at-scale/code"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "C4", "UP"]

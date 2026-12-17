@@ -12,9 +12,6 @@ Welcome to Module 1 of Production AI Agents for Generative Media! These two week
 > [!WARNING]
 > Make sure you stop or delete your resources (Endpoints, Jobs, JupyterLab) when you finish the module to avoid charges. An Endpoint bills while it's RUNNING, even when it serves no requests.
 
-* Video Link (Coming Soon)
-* Slides (Coming Soon)
-
 <p align="center">
   <img src="../images/diagram-media-factory.png" alt="The Personalized Media Factory: a brief goes to an agent, GPU models generate image, voice or video, a check sends assets that aren't good enough back to revise and regenerate, and the factory scales from 1 to 1,000+ records with a cost per asset" width="100%">
 </p>
@@ -64,9 +61,9 @@ Generate 10 media assets in one run with any model from the [table above](#model
 
 Questions and submission: [homework.md](../cohorts/2026/homework/01-consistent-media-generation-on-serverless-gpus/homework.md).
 
-## Capstone Proposal
+## Optional capstone planning
 
-Write a one-page proposal for your capstone: problem, records, two GPU media models and a budget estimate. Template: [proposal-template.md](../projects/proposal-template.md) in [projects](../projects).
+Use the [proposal template](../projects/proposal-template.md) to sketch your problem, records, models and budget if it helps. You can keep it private or ask for feedback in the course Slack. The first capstone submission is your finished project.
 
 ## Module structure
 

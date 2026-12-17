@@ -12,9 +12,6 @@ Welcome to Module 2 of Production AI Agents for Generative Media! This week we m
 > [!WARNING]
 > Make sure you stop or delete your resources (Endpoints, Jobs) when you finish the module to avoid charges. An Endpoint bills while it's RUNNING, even when the agent isn't calling it. Video is the most expensive asset: keep the fast path to two videos or fewer.
 
-* Video Link (Coming Soon)
-* Slides (Coming Soon)
-
 <p align="center">
   <img src="../images/diagram-agent-gpu-tools.png" alt="A CPU agent with planner, generator and reviewer calls GPU models as typed tools: image, voice, video and speech to text. Those tools run on Serverless AI Endpoints and Jobs, and results go to object storage" width="100%">
 </p>

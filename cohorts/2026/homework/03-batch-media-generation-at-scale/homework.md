@@ -1,77 +1,83 @@
 ## Homework 3: Factory Scale Challenge
 
 > [!NOTE]
-> You need a Nebius project with credits and a quota of at least 10 preemptible VMs, 10 disks and the matching allocations in your region. A new account starts with 2. Request the increase before you start. See [Module 3](../../../../03-batch-media-generation-at-scale/README.md).
-> Cancel every Job and stop every Endpoint when you're done.
+> You need a Nebius project with credits, an Object Storage bucket, and a Token Factory key for the picture judge. Check your account and Spot quota before submitting Jobs. [Module 3 setup](../../../../03-batch-media-generation-at-scale/README.md#run-from-your-own-nebius-account)
 
-In this homework, you scale the Personalized Media Factory to 200 records over 10 Jobs in parallel on spot GPUs, survive a kill, and report what one accepted asset costs.
+Generate **one illustration per order for 200 orders**. Use the Spot quota you already have. One available GPU is enough. Partway through a Job, stop the worker. Can a replacement finish the batch without drawing the same picture twice?
 
-### Setup
+### Prepare the orders
 
-* Records: all 200 records in [`examples/mediafactory/data/kids.csv`](../../../../examples/mediafactory/data/kids.csv) (`id`, `name`, `age`, `wishlist`)
-* Prompts: your Homework 1 creative idea, personalized per record
-* Assets per record: card text, image and voice. Video for a 10-record sample only, picked with a fixed seed.
-* Models (fixed for this homework): Sana for images, Kokoro-82M for voice, Wan2.2-I2V-A14B for the video sample
-* Jobs: 10 spot Jobs in parallel (`--preemptible --follows-spot-price`), each with a `--timeout`
-* Your configuration from [3.3](../../../../03-batch-media-generation-at-scale/03-optimizing-cost.md)
-* A spending limit (`budget_usd`), a `--timeout` on every Job and a minimum acceptance rate on the run, as in [3.4](../../../../03-batch-media-generation-at-scale/04-run-limits.md)
+1. Choose an idea you can personalize, such as a storybook scene or holiday illustration for each child. You can reuse your Homework 1 idea.
+2. Start with the [200-order CSV](../../../../examples/mediafactory/data/kids.csv). Keep each row’s ID and fill in the worker’s required text fields: `wish`, `greeting`, and `prompt`. Check the rows with `load_kids`. Use the same steps as lesson 3.1: `--step text --step illustration`. The text step saves the greeting and prompt in `card.json`; Sana reads the prompt and draws `illustration.png`. [Lesson 3.1](../../../../03-batch-media-generation-at-scale/01-batch-jobs.md)
+3. Before launch, choose a budget, deadline and minimum judge pass rate for the illustrations. If a limit stops the run, report how far you got. [Run limits](../../../../03-batch-media-generation-at-scale/04-run-limits.md)
 
-### Run
+### Run, interrupt and resume
 
-* Before you launch, predict the wall time and the total run cost from your [3.3](../../../../03-batch-media-generation-at-scale/03-optimizing-cost.md) startup and generation measurements
-* Launch the run. At about 50%, cancel at least one Job with `nebius ai job cancel`, then resume with the same `run_id`
-* Take the spot and on-demand rates from [Nebius pricing](https://docs.nebius.com/compute/resources/pricing) and write down the date
+1. **Split the orders.** Eight groups of 25 is one option. With one available Spot GPU, run one group at a time. With two, you can run two at once. Apply the same limit to the replacement Job. Use a timeout and `--preemptible --follows-spot-price` on each Job. [Check available quota](../../../../03-batch-media-generation-at-scale/01-batch-jobs.md#quotas-set-how-many-jobs-run-at-once)
+2. **Interrupt one group.** After a few pictures reach the bucket, cancel that Job and wait for it to stop. Save the IDs of the orders in that group with a complete, readable PNG. For example, if the first five pictures in a group of 25 are complete, give the replacement Job only the other 20 IDs.
+3. **Prove what happened.** Read the order IDs the replacement worker actually drew from its illustration timings. Compare them with your saved list. Count every ID on both lists as a redraw. Like lesson 3.2, check that the original pictures still have the same file fingerprints after recovery. [Interrupt and resume](../../../../03-batch-media-generation-at-scale/02-spot-and-interruption.md)
+4. **Read the results.** Use [`review_picture` in `batch_costs.py`](../../../../03-batch-media-generation-at-scale/code/batch_costs.py) to review one saved picture. Count saved pictures and judge passes separately. Measure elapsed time from the first submission through the final outcome, including waits. Add GPU costs for every illustration attempt, including the interrupted Job and its replacement, plus the picture review fees. [Cost example](../../../../03-batch-media-generation-at-scale/03-optimizing-cost.md)
 
-The formulas assume each Job pays its own startup and model load, assets inside a Job run one after another, and no idle gaps.
+### Judge a picture against your own brief
+
+Suppose your storybook prompt asks for a child using their gift. A visible child is part of the order. Pass your checklist as `brief` to replace the Christmas checklist used in the lessons.
+
+In your batch notebook, use the `batch` from submission, the `group_name` you passed to `batch.submit`, the returned `job_id`, and the matching CSV row as `order`. Create the judge once and reuse it across orders.
+
+```python
+from batch_costs import review_picture
+from module2 import live_judge
+
+judge = live_judge()
+brief = (
+    f"Storybook scene: {order['prompt']}\n"
+    f"Must show: a child using this gift: {order['wishlist']}.\n"
+    "Must not show: lettering or logos."
+)
+review = await review_picture(batch, group_name, job_id, order, judge, brief=brief)
+print(order["id"], review["verdict"])
+```
+
+### Summary.json template
+
+Keep one `summary.json` for the whole run. Replace the placeholders with your results. For `completed_records`, count distinct orders with a complete PNG. For `accepted_illustrations`, count those that passed the judge. Record order IDs in the two interruption lists. If a limit stopped the run, put the reason in `outcome`.
+
+```json
+{
+  "records": 200,
+  "completed_records": null,
+  "outcome": "",
+  "job_ids": [],
+  "peak_parallel_jobs": null,
+  "actual_wall_min": null,
+  "total_cost_usd": null,
+  "accepted_illustrations": null,
+  "reviewed_illustrations": null,
+  "completed_before_interruption": [],
+  "generated_on_resume": [],
+  "regenerated_count": null
+}
+```
 
 ### Question 1
 
-What wall time did you predict for the run, and what did you get? Format: `predicted min, actual min`.
+How many minutes elapsed from the first Job submission to the end of your run?
 
 ### Question 2
 
-How many Jobs ran in parallel at peak?
-
-- 10
-- 5–9
-- Fewer than 5
+What was the highest number of Spot Jobs running at the same time? Enter 1 if you ran them one at a time.
 
 ### Question 3
 
-What was the total cost of the run, in USD?
+What was the estimated cost of the illustration run, including recovery and reviews, in USD?
 
 ### Question 4
 
-What was your cost per accepted asset, in USD?
+How many previously saved pictures did the replacement Job draw again? Enter 0 if it skipped them all.
 
-### Question 5
+### Optional: add voice or video
 
-How much did spot save compared with on-demand for the same billable time, in USD?
-
-### Question 6
-
-How many items that were done before the kill were regenerated after the resume?
-
-### Question 7
-
-Which 3.3 setting gave you the lowest cost per accepted asset?
-
-- One record per Job
-- Several records per model load, more than one model load per Job
-- All records in a Job share one model load
-- Other
-
-### Question 8
-
-What were your p50 and p95 generation times per image, in seconds? Format: `p50, p95`.
-
-### Question 9
-
-What was the judge pass rate on your run, in percent?
-
-### Question 10
-
-If you used Sana or Kokoro-82M in Homework 1: what was your median generation time then, and what is it now, in seconds? Format: `HW1 s, HW3 s`. Otherwise enter `n/a`.
+After saving your illustration summary, you can try either extension on as many or as few orders as you like. Use `--step greeting` to turn a saved greeting into speech, or `--step clip` to animate a saved illustration. Point the worker at the order’s original output folder. The four homework answers cover the illustration run only. [Module 1 worker and disk settings](../../../../01-consistent-media-generation-on-serverless-gpus/04-serving-vs-batch.md)
 
 ## Learning in Public
 
@@ -84,10 +90,9 @@ See the [learning in public guide](https://datatalks.club/docs/courses/zoomcamp-
 ```text
 Completed Module 3 of Production AI Agents for Generative Media!
 
-I generated personalized <image + voice> assets for <N> records on Nebius Serverless AI, over 10 spot GPU Jobs in parallel.
-One accepted asset cost $<X>. Spot saved $<Y> vs on-demand.
-I killed the run halfway and resumed it: <Z> finished items were regenerated.
-The setting that mattered most: <your 3.3 records-per-Job setting>.
+I generated <N> personalized illustrations on Nebius Serverless AI, with <peak Jobs> Spot Jobs running at once.
+The run took <minutes> minutes and cost about $<total>, including recovery.
+I interrupted one Job. Its replacement drew <N> missing pictures and redrew <Z> previously saved pictures.
 
 My code: <LINK>
 
@@ -98,3 +103,7 @@ My code: <LINK>
 
 * Submit your results and your `summary.json` here: https://datatalks.club/courses/production-ai-agents-generative-media/2026/homework/module3
 * All questions are about your own run. Any honest answer counts.
+
+## Clean up
+
+Cancel any Jobs still running after a stop or failure. Stop any Endpoints you used and delete any DevLabs you created for this homework once you have saved your work. Keep the evidence for your submission, remove temporary storage you no longer need, and check **Billing → Usage** the next day.

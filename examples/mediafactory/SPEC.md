@@ -21,7 +21,7 @@ A learner points the factory at three things they own:
 
 Running it produces, per record, the copy, the media files, a `result.json` beside each file, per-item checkpoints and tickets, and a run folder (`events.jsonl`, `metrics.json`, `summary.json`, `dead_letter.jsonl`) that Module 4 can evaluate offline without regenerating a single asset.
 
-The bundled **storybook** application reads `data/kids.csv` (`id`, `name`, `age`, `wishlist`, 200 rows). By default it matches Homework 3: copy + image + voice for all records, and image-to-video for a fixed-seed 10-record sample. A product ad, a real-estate listing, or a training clip is another application folder, not a fork of the engine.
+The bundled **storybook** application reads `data/kids.csv` (`id`, `name`, `age`, `wishlist`, 200 rows). Its full pipeline includes copy, image and voice for all records and image-to-video for a fixed-seed 10-record sample. Homework 3 requires the illustration batch and recovery exercise. A product ad, a real-estate listing, or a training clip is another application folder, not a fork of the engine.
 
 ## 2. What stays fixed, and what the user changes
 
@@ -62,7 +62,7 @@ Code asks for a **role**. It does not name a model, a brand, a child, or a produ
 | `llm` | Copy and prompts (JSON) | Nebius Token Factory (`openai/gpt-oss-120b`) | Token API | Plans the asset. Validated against `copy_schema`. |
 | `image` | Still image (PNG) | `Efficient-Large-Model/Sana_1600M_1024px_diffusers` | `gpu-l40s-a` / `1gpu-8vcpu-32gb` | Keyframe. First GPU asset. |
 | `speech` | Voice-over (MP3) | `hexgrad/Kokoro-82M` | `gpu-l40s-a` / `1gpu-8vcpu-32gb` | Speaks `speech_text`. Optional Whisper check in M4 / worker. |
-| `video` | Clip (MP4) | `Wan-AI/Wan2.2-I2V-A14B-Diffusers` (M2/M3 default); `Wan-AI/Wan2.2-TI2V-5B-Diffusers` (L40S profile) | `gpu-h100-sxm` / `1gpu-16vcpu-200gb` (14B) or `gpu-l40s-a` / `1gpu-8vcpu-32gb` (5B) | Gated on image `PASS` when `video_from: image`. Sampled to 10 records in HW3. |
+| `video` | Clip (MP4) | `Wan-AI/Wan2.2-I2V-A14B-Diffusers` (M2/M3 default); `Wan-AI/Wan2.2-TI2V-5B-Diffusers` (L40S profile) | `gpu-h100-sxm` / `1gpu-16vcpu-200gb` (14B) or `gpu-l40s-a` / `1gpu-8vcpu-32gb` (5B) | Gated on image `PASS` when `video_from: image`. Sampled to 10 records in the storybook example. |
 | `audio` | Music bed (MP3) | `ACE-Step/acestep-v15-xl-turbo-diffusers` | `gpu-l40s-a` / `1gpu-8vcpu-32gb` | Optional Phase-2 role. Driven by `music_tag`, not spoken script. |
 | `judge` | Verdict JSON | Token Factory vision model (`moonshotai/Kimi-K3`) | Token API | Scores an image against `brief.json` + `rubric.yaml`. |
 
@@ -170,7 +170,7 @@ examples/mediafactory/
 │   └── kids_10.csv                # first 10 rows
 ├── applications/
 │   ├── _template/                 # starter profile to copy for capstones
-│   ├── storybook/                 # M3 default: 200 image+speech, 10 sampled video
+│   ├── storybook/                 # Extended storybook example: 200 image+speech, 10 sampled video
 │   └── product_ad/                # M2 default: coffee/product video ad from brief
 └── src/mediafactory/
     ├── __init__.py
@@ -207,7 +207,7 @@ An application directory is the unit a user copies when the factory should serve
 
 ### 6.1 `application.yaml`
 
-Example (`applications/storybook/application.yaml` — matches Homework 3 out of the box):
+Example (`applications/storybook/application.yaml` — full storybook example):
 
 ```yaml
 name: storybook
@@ -240,7 +240,7 @@ stages:
   - name: video
     from: image                 # image | prompt
     gate_on_image_pass: true
-    sample:                     # HW3 rule: 10-record deterministic sample
+    sample:                     # storybook example: 10-record deterministic sample
       n: 10
       seed: 42
 
@@ -521,14 +521,14 @@ mediafactory teardown [--dry-run]
 
 ## 10. Sample applications
 
-### 10.1 Storybook (`applications/storybook` — Homework 3 default)
+### 10.1 Storybook (`applications/storybook` — extended media example)
 
 | | |
 |---|---|
 | Records | `data/kids.csv` (200 rows: `id`, `name`, `age`, `wishlist`) and `data/kids_10.csv` (first 10 rows) |
 | Stages | `plan` → `image` (with `judge`) → `speech` (all 200 rows) → `video` (`from: image`, sampled to `n: 10, seed: 42`) |
 | Default models | `Sana_1600M` (L40S), `Kokoro-82M` (L40S), `Wan2.2-I2V-A14B` (H100 default; `Wan2.2-TI2V-5B` on L40S selectable via `--profile l40s`) |
-| Music / Compose | Disabled by default to match HW3; can be enabled in `stages` for Phase-2 exploration |
+| Music / Compose | Disabled by default; can be enabled in `stages` for Phase-2 exploration |
 
 ### 10.2 Product ad (`applications/product_ad` — Homework 2 default)
 

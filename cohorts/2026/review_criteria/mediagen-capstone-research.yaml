@@ -1,0 +1,74 @@
+slug: mediagen-capstone-research
+title: Production AI Agents for Generative Media Research capstone
+description: >-
+  These criteria are a draft for the first Research track. Share your idea and
+  feedback in #course-ai-mediagen. The maximum is 24 points.
+criteria:
+  - id: question-and-hypothesis
+    title: Question and hypothesis
+    type: scale
+    options:
+      - points: 0
+        text: "The submission does not state a research question or a hypothesis."
+      - points: 2
+        text: "The submission gives a question or hypothesis, but it is unclear how to test it or what decision it informs."
+      - points: 4
+        text: "The submission states a testable hypothesis and explains the practical decision its results inform."
+  - id: baseline-and-comparison
+    title: Baseline and comparison
+    type: scale
+    options:
+      - points: 0
+        text: "The submission provides no baseline or comparison."
+      - points: 2
+        text: "The submission compares two runs, but differences in inputs or settings make the tested change hard to isolate."
+      - points: 4
+        text: "Both runs use the same inputs. The submission isolates the tested change and explains any confounding differences."
+  - id: executed-experiment
+    title: Executed experiment
+    type: scale
+    options:
+      - points: 0
+        text: "The submission provides no evidence of a media generation experiment."
+      - points: 2
+        text: "The submission shows an experiment, but it lacks example outputs from one run or an explanation of how the sample was chosen."
+      - points: 4
+        text: "The submission shows both runs and example media outputs from each, and explains how the sample was chosen."
+  - id: measurements
+    title: Measurements
+    type: scale
+    options:
+      - points: 0
+        text: "The submission reports no measurements for the comparison."
+      - points: 2
+        text: "The submission reports some measurements, but omits quality or a resource measure, or gives no comparable results for both runs."
+      - points: 4
+        text: "The submission reports quality and at least one measure of cost, latency or GPU memory, and shows the results for each run."
+  - id: reproducibility-and-conclusions
+    title: Reproducibility and conclusions
+    type: scale
+    options:
+      - points: 0
+        text: "The submission provides neither reproducible experiment material nor conclusions based on results."
+      - points: 2
+        text: "The repository or conclusions are incomplete. A reviewer is missing inputs, settings, instructions or an explanation of the experiment's limits."
+      - points: 4
+        text: "The public repository includes the inputs or a reproducible sample, pinned settings and run instructions. The conclusions follow from the evidence and explain its limits."
+  - id: nebius-serverless-ai
+    title: Running the experiment on Nebius Serverless AI
+    type: scale
+    options:
+      - points: 0
+        text: "The submission does not show a media generation run on Nebius Serverless AI."
+      - points: 2
+        text: "The submission shows a run that generated media for the experiment on Nebius Serverless AI and identifies the Job or Endpoint used."
+  - id: presentation
+    title: Sharing your project
+    type: scale
+    options:
+      - points: 0
+        text: "The participant has not published a post or write-up about the project."
+      - points: 1
+        text: "The participant published a post about the project on social media."
+      - points: 2
+        text: "The participant published a detailed blog post about the project and shared a link to it on social media."

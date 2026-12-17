@@ -17,9 +17,6 @@ Measure → Improve → Understand → Decide
 > [!WARNING]
 > 4.1 and 4.4 read existing run folders. 4.3 traces a 10-record run. 4.2 is optional and is the most expensive lesson in this module: it trains a LoRA and generates the golden set with the base and the tuned model. Set a `--timeout` on every Job and stop your Endpoints when you finish.
 
-* Video Link (Coming Soon)
-* Slides (Coming Soon)
-
 <p align="center">
   <img src="../images/diagram-evals-tracing-slo.png" alt="Module 4: a golden set and a quality baseline, a trace with cost and time per record, and an SLO with a go/no-go call" width="100%">
 </p>
