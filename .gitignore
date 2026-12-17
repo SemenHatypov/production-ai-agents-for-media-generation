@@ -20,3 +20,6 @@ serving_dir
 .venv/
 runs/
 out/
+
+# Test coverage data
+.coverage
