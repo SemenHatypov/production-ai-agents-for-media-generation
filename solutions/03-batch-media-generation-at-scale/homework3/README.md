@@ -42,6 +42,7 @@ The rules behind the prompts:
 | `plan.py` | Groups, limits and the cost estimate; refuses a plan whose worst case breaks the budget |
 | `plan.json` | The saved plan, with the order IDs of each group |
 | `test_hw3.py` | 29 offline tests |
+| `summary.json` | The homework's summary template, filled in honestly: the run hasn't happened yet, so nothing was generated or spent. Replace it with the real run's summary |
 
 ```bash
 uv run python solutions/03-batch-media-generation-at-scale/homework3/orders.py

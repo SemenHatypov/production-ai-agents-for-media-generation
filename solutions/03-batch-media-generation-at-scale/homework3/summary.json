@@ -1,0 +1,14 @@
+{
+  "records": 200,
+  "completed_records": 0,
+  "outcome": "not run: no AI Cloud credits, so no Job was submitted. The orders, limits and judge brief are ready (orders.csv, plan.json); the planned run is 4 groups of 50 plus one replacement Job on one Spot GPU, estimated at $0.56 with a $2.00 budget.",
+  "job_ids": [],
+  "peak_parallel_jobs": 0,
+  "actual_wall_min": null,
+  "total_cost_usd": 0,
+  "accepted_illustrations": 0,
+  "reviewed_illustrations": 0,
+  "completed_before_interruption": [],
+  "generated_on_resume": [],
+  "regenerated_count": null
+}
